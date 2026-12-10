@@ -1,0 +1,16 @@
+{
+  "name": "proof-of-reserves-verifier",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Verificador local das provas de reservas da Brasil Bitcoin",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "o1js": "2.15.0"
+  }
+}

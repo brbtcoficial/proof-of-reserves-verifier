@@ -1,0 +1,35 @@
+{
+  "record_id": "5555555555555555555555555555555555555555555555555555555555555555",
+  "proof_payload": {
+    "version": 1,
+    "context": "1212121212121212121212121212121212121212121212121212121212121212",
+    "assets": {
+      "btc": {
+        "components": {
+          "balance": "1.250000000000000000",
+          "credit_granted": "0.000000000000000000",
+          "user_receivable": "0.000000000000000000",
+          "user_payable": "0.000000000000000000"
+        },
+        "batch_index": 0,
+        "leaf_index": 0,
+        "path": [
+          "3fb08a31bc10421895506bcfba910bc68cae709fab985ff8199aedd9b7181558",
+          "335db5d128c672e2423d4e0e4d21d375861ef1b09d59409e98e70be287f3deed",
+          "23cff2a9433fc6b4ad7b6588c9427a05aac83dbd1418bf3690fbf484cada6b1d",
+          "06879debb72878419e5ddd540f23217927aa3ced1ad5834b4942341514adb142",
+          "3826ca3ad3d19788976c56e056cb7e6988b923a8d4047eac967795483cc967a8",
+          "38604f4b3ffe1b1f6d8e61e52041db8a925add1a352de34817f081f48c81c3c2"
+        ],
+        "batch_count": 1,
+        "batch_path": [],
+        "asset_batch_count": 1,
+        "asset_index": 0,
+        "asset_path": [],
+        "asset_count": 1,
+        "holder_count": 1,
+        "closing_commitment": "3a1d08e340a7f60dea2890654d5eb635dbb352778694f16469fb8bdd9a1cf2df"
+      }
+    }
+  }
+}
