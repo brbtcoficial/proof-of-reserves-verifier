@@ -12,6 +12,9 @@ import {
   HOLDER_CIRCUIT, HolderStatement, closedState, encodeHolderEntry, holderLeafHash,
   holderScope, readHolderTag, readV2Components, readV2Totals
 } from './circuit-v2.mjs';
+import {
+  PUBLIC_CIRCUIT, SETTLEMENT_SIZE, readV3Components, readV3Totals, settlementInputs
+} from './circuit-v3.mjs';
 
 const protocols = new Map([
   [1, {
@@ -27,6 +30,11 @@ const protocols = new Map([
     hash: holderLeafHash, countKey: 'account_count'
   }]
 ]);
+// V3 authenticates the same leaves and batches as V2. Only the final opening changes.
+protocols.set(3, {
+  ...protocols.get(2), version: 3, circuit: PUBLIC_CIRCUIT, batchKey: 2,
+  readTotals: readV3Totals, readLeaf: readV3Components
+});
 
 function protocolFor(version) {
   const protocol = protocols.get(version);
@@ -177,27 +185,7 @@ function verifyHeader(line, context, protocol, states) {
   'por_public_total_mismatch');
 }
 
-async function verifyBatch(line, protocol, states, verificationKey) {
-  const keys = ['currency', 'index', 'count', 'root', 'before', 'after'];
-  if (protocol.version === 2) keys.push('final');
-  keys.push('proof');
-  const row = packageObject(line, keys);
-  const state = states.get(row.currency);
-  ensure(state && row.index === state.leaves.length && Number.isSafeInteger(row.count) &&
-    row.count > 0 && row.count <= BATCH_SIZE && state.lastCount === BATCH_SIZE &&
-    state.count + row.count <= MAX_LEAVES && row.before === fieldHex(state.after), 'por_invalid_batch_chain');
-  const batchRoot = readHash(row.root);
-  const after = readHash(row.after);
-  if (protocol.version === 2) {
-    ensure(typeof row.final === 'boolean' && !state.finalized, 'por_invalid_final_batch');
-    state.finalized = row.final;
-  }
-  const statement = new protocol.statement({
-    ...(protocol.version === 2 && { final: Bool(row.final) }),
-    scope: state.scope, index: Field(row.index), count: Field(row.count), root: batchRoot, before: state.after, after
-  });
-  const expected = protocol.statement.toFields(statement).map(field => field.toString());
-  const proof = row.proof;
+async function verifyProof(proof, expected, verificationKey) {
   ensure(hasKeys(proof, ['maxProofsVerified', 'publicOutput', 'publicInput', 'proof']) &&
     proof.maxProofsVerified === 0 && Array.isArray(proof.publicOutput) && proof.publicOutput.length === 0 &&
     Array.isArray(proof.publicInput) && proof.publicInput.length === expected.length &&
@@ -209,24 +197,61 @@ async function verifyBatch(line, protocol, states, verificationKey) {
   } catch {
     throw new Error('por_invalid_zk_proof');
   }
+}
+
+async function verifyBatch(line, protocol, states, verificationKey) {
+  const keys = ['currency', 'index', 'count', 'root', 'before', 'after'];
+  if (protocol.version >= 2) keys.push('final');
+  keys.push('proof');
+  const row = packageObject(line, keys);
+  const state = states.get(row.currency);
+  ensure(state && row.index === state.leaves.length && Number.isSafeInteger(row.count) &&
+    row.count > 0 && row.count <= BATCH_SIZE && state.lastCount === BATCH_SIZE &&
+    state.count + row.count <= MAX_LEAVES && row.before === fieldHex(state.after), 'por_invalid_batch_chain');
+  const batchRoot = readHash(row.root);
+  const after = readHash(row.after);
+  if (protocol.version >= 2) {
+    ensure(typeof row.final === 'boolean' && !state.finalized, 'por_invalid_final_batch');
+    state.finalized = row.final;
+  }
+  const statement = new protocol.statement({
+    ...(protocol.version >= 2 && { final: Bool(row.final) }),
+    scope: state.scope, index: Field(row.index), count: Field(row.count), root: batchRoot, before: state.after, after
+  });
+  const expected = protocol.statement.toFields(statement).map(field => field.toString());
+  await verifyProof(row.proof, expected, verificationKey);
   state.leaves.push(batchLeaf(batchRoot, row.count));
   state.count += row.count;
   state.after = after;
   state.lastCount = row.count;
 }
 
-function verifyFooter(line, context, protocol, states, expectedRoot) {
-  const footer = packageObject('{' + line.slice(2), ['closings', 'root']);
-  ensure(hasKeys(footer.closings, [...states.keys()]), 'por_invalid_closings');
+async function verifySettlements(proofs, states) {
+  ensure(Array.isArray(proofs) && proofs.length === Math.ceil(states.size / SETTLEMENT_SIZE),
+    'por_invalid_settlements');
+  const key = await verificationKeyFor(3);
+  let index = 0;
+  for (const expected of settlementInputs(states)) {
+    await verifyProof(proofs[index++], expected, key);
+  }
+}
+
+async function verifyFooter(line, context, protocol, states, expectedRoot) {
+  const privateOpening = protocol.version === 3;
+  const footer = packageObject('{' + line.slice(2), [privateOpening ? 'settlements' : 'closings', 'root']);
+  if (!privateOpening) ensure(hasKeys(footer.closings, [...states.keys()]), 'por_invalid_closings');
   const assets = [];
   for (const [currency, state] of states) {
     ensure(protocol.version === 1 || state.finalized || state.leaves.length === 0, 'por_unclosed_holder');
-    const final = totalsCommitment(state.scope, protocol.closed(state.totals).map(Field), readHash(footer.closings[currency]));
-    ensure(fieldHex(final) === fieldHex(state.after), 'por_invalid_final_total');
+    if (!privateOpening) {
+      const final = totalsCommitment(state.scope, protocol.closed(state.totals).map(Field), readHash(footer.closings[currency]));
+      ensure(fieldHex(final) === fieldHex(state.after), 'por_invalid_final_total');
+    }
     assets.push(assetLeaf(state.scope, paddedRoot(state.leaves), state.count, state.leaves.length, state.after));
   }
   const root = fieldHex(finalReportRoot(context.context, assets.length, paddedRoot(assets)));
   ensure(footer.root === root && root === expectedRoot, 'por_report_root_mismatch');
+  if (privateOpening) await verifySettlements(footer.settlements, states);
 }
 
 export async function verifyReport(expectedRoot, directory) {
@@ -239,7 +264,7 @@ export async function verifyReport(expectedRoot, directory) {
   ensure(context.root === expectedRoot, 'por_report_root_mismatch');
   const protocol = protocolFor(versioned ? context.version : 1);
   const states = statesFor(context, protocol);
-  const verificationKey = await verificationKeyFor(protocol.version);
+  const verificationKey = await verificationKeyFor(protocol.batchKey ?? protocol.version);
   let header = false;
   let batches = false;
   let footer = false;
@@ -251,7 +276,7 @@ export async function verifyReport(expectedRoot, directory) {
       throw new Error('por_trailing_package_data');
     } else if (line.startsWith('],')) {
       ensure(batches, 'por_incomplete_package');
-      verifyFooter(line, context, protocol, states, expectedRoot);
+      await verifyFooter(line, context, protocol, states, expectedRoot);
       footer = true;
     } else {
       ensure(batches === line.startsWith(','), 'por_invalid_batch_separator');
@@ -282,7 +307,7 @@ export async function verifyInclusion(expectedRoot, path) {
   ensure(isObject(payload) && Object.hasOwn(payload, 'version'), 'por_invalid_receipt');
   const protocol = protocolFor(payload.version);
   const payloadKeys = ['version', 'context', 'assets'];
-  if (protocol.version === 2) payloadKeys.push('holder_tag');
+  if (protocol.version >= 2) payloadKeys.push('holder_tag');
   ensure(hasKeys(payload, payloadKeys) && isObject(payload.assets) && Object.keys(payload.assets).length > 0,
     'por_invalid_receipt');
   ensure(record !== '0'.repeat(64), 'por_reserved_record_id');

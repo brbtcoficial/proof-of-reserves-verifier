@@ -1,15 +1,13 @@
 {
   "record_id": "56f58e31bf2de3ad930a0c2e315e28b720efbffc7ddc71c3196cfcfcba0c3299",
   "proof_payload": {
-    "version": 2,
+    "version": 3,
     "context": "e4efb15f92f35bc8f2c7cd53945ced564b6c0b74142951750bf9fab1213a5854",
     "holder_tag": "b6c2d01a951a99d5325e692b57e66f18",
     "assets": {
       "btc": {
         "components": {
-          "balance": "0.025000000000000000",
-          "credit_granted": "0.000000000000000000",
-          "user_payable": "0.000000000000000000"
+          "balance": "0.025000000000000000"
         },
         "batch_index": 0,
         "leaf_index": 1,
@@ -35,9 +33,7 @@
       },
       "eth": {
         "components": {
-          "balance": "0.400000000000000000",
-          "credit_granted": "0.000000000000000000",
-          "user_payable": "0.000000000000000000"
+          "balance": "0.400000000000000000"
         },
         "batch_index": 0,
         "leaf_index": 1,
@@ -63,9 +59,7 @@
       },
       "usdt": {
         "components": {
-          "balance": "120.500000000000000000",
-          "credit_granted": "0.000000000000000000",
-          "user_payable": "0.000000000000000000"
+          "balance": "120.500000000000000000"
         },
         "batch_index": 0,
         "leaf_index": 1,

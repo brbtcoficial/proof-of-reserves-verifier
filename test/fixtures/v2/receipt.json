@@ -1,0 +1,94 @@
+{
+  "record_id": "56f58e31bf2de3ad930a0c2e315e28b720efbffc7ddc71c3196cfcfcba0c3299",
+  "proof_payload": {
+    "version": 2,
+    "context": "e4efb15f92f35bc8f2c7cd53945ced564b6c0b74142951750bf9fab1213a5854",
+    "holder_tag": "b6c2d01a951a99d5325e692b57e66f18",
+    "assets": {
+      "btc": {
+        "components": {
+          "balance": "0.025000000000000000",
+          "credit_granted": "0.000000000000000000",
+          "user_payable": "0.000000000000000000"
+        },
+        "batch_index": 0,
+        "leaf_index": 1,
+        "path": [
+          "2d89538d57f0a2423cbc48c74b5b366a67b3deb346c8356a37113f263add8293",
+          "3e00ba64630b2afbaf8392b34f7d5a01ccc2b16d6744d9144ef8a56bc074ebea",
+          "353fccc752d61fd2d43ab230b53eca5170ab4e4e6e681743939ff93631e5ba77",
+          "10e82ccdc66cad4242152ec9b742e047120413fc8e4df35ee0e039dcc50a88d6",
+          "3972b39903f50ff66851548ddcc07f891248d4c9ccd096b593b14f8e18e7ea9e",
+          "3948d41734bbb8ca3485839651aebde3520fe48f1ecfbbccbed676c9027da450"
+        ],
+        "batch_count": 2,
+        "batch_path": [],
+        "asset_batch_count": 1,
+        "asset_index": 0,
+        "asset_path": [
+          "394215d25ee5bf65284b2741d67b1a5b42406df0381af8b5b4efb79e1e4c9d63",
+          "19db3035435fd5e461fdf7775add74f71a601d5d6555df26dbcc35008300cac8"
+        ],
+        "asset_count": 3,
+        "account_count": 2,
+        "closing_commitment": "1a8ece495b978d74faf75e04b9bdd75c8a06f201ae4e5c9cbfa3ccbf8bf1b598"
+      },
+      "eth": {
+        "components": {
+          "balance": "0.400000000000000000",
+          "credit_granted": "0.000000000000000000",
+          "user_payable": "0.000000000000000000"
+        },
+        "batch_index": 0,
+        "leaf_index": 1,
+        "path": [
+          "25bf627d61a1807c568b2a84b99035578bdf58c35f78f287fb9116b61b00bf9b",
+          "0de7b9bb3532d0c98d9b9375e663150066b19aaefe9e212c2a255af66ad46cb4",
+          "0b0875b9c2e8b3e0b5c6b1ea23b1185759cbae0bc56871c95e3b9aae2cb171e7",
+          "1379e00c100c4984f9614251d3dd315c22ef4174585eb6bb1e26664cb374d28e",
+          "1edeadb6a93fb69dcc634ae18ca16f563fa5cf476d465f397f398b92c3ef4088",
+          "2b9e7464813c266729d4181133320e49558d4dc1a6e7f9b6d5837a730b0872cb"
+        ],
+        "batch_count": 2,
+        "batch_path": [],
+        "asset_batch_count": 1,
+        "asset_index": 1,
+        "asset_path": [
+          "0e518c43a8514af490843859ebc7207c06aee663b09ac933615cb63c1729c6a8",
+          "19db3035435fd5e461fdf7775add74f71a601d5d6555df26dbcc35008300cac8"
+        ],
+        "asset_count": 3,
+        "account_count": 2,
+        "closing_commitment": "1168b86569a6ef5dac9c244730e50d36f524ae5c89aae7c05357b9cee60c2643"
+      },
+      "usdt": {
+        "components": {
+          "balance": "120.500000000000000000",
+          "credit_granted": "0.000000000000000000",
+          "user_payable": "0.000000000000000000"
+        },
+        "batch_index": 0,
+        "leaf_index": 1,
+        "path": [
+          "33401719c0418a7023f2e49200d2680135294686935c358548e2a96d224765e3",
+          "00654597d9404069beae08b71f7b0e6a982ee374a166566565517f80fe7c0682",
+          "0ff71280b34f4ccd18c03a8d2835ddcf123396be1a39de409fa038cc1a9fe3bd",
+          "3d2f2b0e6089297c66aa5e6aa834188fa403198c8589b52ccaac06174fcc4bc2",
+          "183fd2771739f7c7d3cb391591641288d538a0b3a866ce0864eb4712c43ea840",
+          "0a653d526a68742c2f5ae0c6e8b8211978ec6777b88b2befc791bc79047f085e"
+        ],
+        "batch_count": 2,
+        "batch_path": [],
+        "asset_batch_count": 1,
+        "asset_index": 2,
+        "asset_path": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "05ea369d9cddcabfc93fbb77543df1c37ad566544a6244888c644cb45a9de838"
+        ],
+        "asset_count": 3,
+        "account_count": 2,
+        "closing_commitment": "3047180a04b35a27e71576be58e5d882198d626aacb65ddece913ef1e6563feb"
+      }
+    }
+  }
+}
